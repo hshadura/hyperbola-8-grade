@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Гіпербола y = k/x + Рандомайзер ДЗ (8 клас)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #182230;
+      --muted: #5a687a;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --branch-1: #2563eb;
+      --branch-2: #0d9488;
+      --point: #dc2626;
+      --border: #dce3ec;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 { margin: 0; font-size: 1.3rem; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    .formula-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    main {
+      max-width: 1220px;
+      margin: 18px auto;
+      padding: 0 16px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      max-height: 540px;
+      display: block;
+      margin: 0 auto;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      cursor: crosshair;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .control-group {
+      background: #f9fbfe;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    button.active-mode {
+      background: #dbeafe;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      padding: 10px 14px;
+      font-size: 0.98rem;
+    }
+
+    button.primary:hover {
+      background: #1e40af;
+      color: #ffffff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      background: #f9fbfe;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat .label { font-size: 0.8rem; color: var(--muted); }
+    .stat .value { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
+
+    .hw-box {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .hw-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hw-top h2 { margin: 0; font-size: 1.2rem; }
+
+    .modes-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .hw-card {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .hw-main { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; }
+    .hw-twist {
+      display: inline-block;
+      margin-top: 8px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Гіпербола y = k/x та Рандомайзер ДЗ</h1>
+      <p>8 клас — досліджуйте графік на уроці й «вибийте» домашнє завдання наприкінці</p>
+    </div>
+    <div class="formula-badge" id="formulaDisplay">y = 6 / x</div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <canvas id="hyperbolaCanvas" width="600" height="600"></canvas>
+    </section>
+
+    <section class="panel stack">
+      <div class="control-group">
+        <div class="control-header">
+          <span>Коефіцієнт k (k ≠ 0)</span>
+          <span id="kValue">6</span>
+        </div>
+        <input id="kSlider" type="range" min="-10" max="10" step="0.5" value="6" />
+        <div class="presets">
+          <button type="button" data-k="6">k = 6</button>
+          <button type="button" data-k="2">k = 2</button>
+          <button type="button" data-k="-6">k = -6</button>
+          <button type="button" data-k="-2">k = -2</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Абсциса точки x (x ≠ 0)</span>
+          <span id="xValue">2</span>
+        </div>
+        <input id="xSlider" type="range" min="-10" max="10" step="0.5" value="2" />
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="label">Точка P</div>
+          <div class="value" id="pointCoord">(2; 3)</div>
+        </div>
+        <div class="stat">
+          <div class="label">Добуток x · y</div>
+          <div class="value" id="productVal">2 · 3 = 6</div>
+        </div>
+        <div class="stat">
+          <div class="label">Чверті</div>
+          <div class="value" id="quadrantsVal">I та III</div>
+        </div>
+        <div class="stat">
+          <div class="label">Поведінка гілки</div>
+          <div class="value" id="monoVal">Спадає</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hw-box">
+      <div class="hw-top">
+        <h2>🎲 Рандомайзер домашнього завдання</h2>
+        <div class="presets" style="margin-top:0;">
+          <button type="button" class="primary" id="spinBtn">Крутити ДЗ!</button>
+          <button type="button" id="applyKBtn">Поставити k із ДЗ на графік</button>
+        </div>
+      </div>
+
+      <div class="modes-bar">
+        <span>Режими:</span>
+        <button type="button" id="liteModeBtn" aria-pressed="false">🪶 Лайт-режим</button>
+        <button type="button" id="luckModeBtn" aria-pressed="false">🍀 Режим везіння (−1 приклад)</button>
+      </div>
+
+      <div class="hw-card" id="hwCard">
+        <div class="hw-main" id="hwText">Натисни «Крутити ДЗ!», щоб сформувати завдання для класу.</div>
+        <div id="hwDetail" style="color: var(--muted); font-size: 0.94rem;"></div>
+        <div class="hw-twist" id="hwTwist">Прикол дня: поки що без приколів — натисни кнопку!</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("hyperbolaCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const kSlider = document.getElementById("kSlider");
+    const xSlider = document.getElementById("xSlider");
+    const kValue = document.getElementById("kValue");
+    const xValue = document.getElementById("xValue");
+    const formulaDisplay = document.getElementById("formulaDisplay");
+    const pointCoord = document.getElementById("pointCoord");
+    const productVal = document.getElementById("productVal");
+    const quadrantsVal = document.getElementById("quadrantsVal");
+    const monoVal = document.getElementById("monoVal");
+
+    const spinBtn = document.getElementById("spinBtn");
+    const applyKBtn = document.getElementById("applyKBtn");
+    const liteModeBtn = document.getElementById("liteModeBtn");
+    const luckModeBtn = document.getElementById("luckModeBtn");
+    const hwText = document.getElementById("hwText");
+    const hwDetail = document.getElementById("hwDetail");
+    const hwTwist = document.getElementById("hwTwist");
+
+    const RANGE = 10;
+    const W = canvas.width;
+    const H = canvas.height;
+    let currentHwK = 6;
+    let liteMode = false;
+    let luckMode = false;
+
+    const normalKPool = [4, 6, 8, -4, -6, -8, 10, -10, 2, -2];
+    const liteKPool = [2, 4, 6, -2, -4, -6];
+
+    const tasks = [
+      (k, isLite, isLuck) => {
+        const ptsCount = isLuck ? 3 : 4;
+        const signHint = isLuck ? "2 додатні й 1 від’ємну" : "дві з «+» і дві з «-»";
+        return {
+          main: `Побудуй схематично графік y = ${k}/x та заповни таблицю для ${ptsCount} точок (${signHint}).`,
+          detail: `Перевір, чи лежать точки на графіку підстановкою у формулу.`
+        };
+      },
+      (k, isLite, isLuck) => {
+        const vals = isLuck ? "2 і -2" : "2, -2 і 0.5";
+        return {
+          main: `Для функції y = ${k}/x знайди y, якщо x дорівнює ${vals}.`,
+          detail: isLuck
+            ? "Підстав значення акуратно й перевір знак добутку x · y."
+            : "Зверни увагу, що відбувається при діленні на 0.5."
+        };
+      },
+      (k, isLite, isLuck) => ({
+        main: `Визнач, чи належать графіку y = ${k}/x точки A(1; ${k}) та B(-1; ${-k}), і назви чверті гіперболи.`,
+        detail: `Поясни усно/письмово, чому графік не перетинає осі координат.`
+      }),
+      (k, isLite, isLuck) => ({
+        main: `Придумай життєву історію про обернену пропорційність із числом ${Math.abs(k)} (швидкість/час або ціна/кількість).`,
+        detail: isLuck
+          ? "Достатньо 2 коротких речень своїми словами."
+          : "Напиши 2–3 речення своїми словами — без канцеляриту."
+      })
+    ];
+
+    const twists = [
+      "Прикол дня: у зошиті суворо заборонено проводити лінію через (0; 0) — це «мертва зона»!",
+      "Бонус удачі: якщо намалюєш гілку акуратно, а не як «зламану кочергу», +1 до гарного настрою вчителя.",
+      "Челендж-прикол: знайди таке x, щоб y вийшло рівно 1 (якщо це можливо для цього k).",
+      "Анти-пастка: не переплутай вісь X та вісь Y, коли відкладатимеш першу точку!",
+      "Секретний бонус: якщо оформиш таблицю з лінійкою — вважаємо, що ти вже наполовину готовий до 9 класу."
+    ];
+
+    function toCanvasX(x) { return ((x + RANGE) / (2 * RANGE)) * W; }
+    function toCanvasY(y) { return ((RANGE - y) / (2 * RANGE)) * H; }
+    function toMathX(px) { return (px / W) * (2 * RANGE) - RANGE; }
+
+    function sanitizeNonZero(val, fallback = 1) {
+      const num = parseFloat(val);
+      if (Number.isNaN(num) || Math.abs(num) < 0.25) return fallback;
+      return num;
+    }
+
+    function formatNum(n) {
+      return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, "");
+    }
+
+    function draw() {
+      const k = sanitizeNonZero(kSlider.value, 6);
+      const x = sanitizeNonZero(xSlider.value, 2);
+      const y = k / x;
+
+      kValue.textContent = formatNum(k);
+      xValue.textContent = formatNum(x);
+      formulaDisplay.textContent = `y = ${formatNum(k)} / x`;
+      pointCoord.textContent = `(${formatNum(x)}; ${formatNum(y)})`;
+      productVal.textContent = `${formatNum(x)} · ${formatNum(y)} = ${formatNum(x * y)}`;
+      quadrantsVal.textContent = k > 0 ? "I та III" : "II та IV";
+      monoVal.textContent = k > 0 ? "Спадає" : "Зростає";
+
+      ctx.clearRect(0, 0, W, H);
+
+      for (let i = -RANGE; i <= RANGE; i++) {
+        const cx = toCanvasX(i);
+        const cy = toCanvasY(i);
+
+        ctx.strokeStyle = i === 0 ? "#1e293b" : "#e2e8f0";
+        ctx.lineWidth = i === 0 ? 2 : 1;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, H);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(W, cy);
+        ctx.stroke();
+
+        if (i !== 0 && i % 2 === 0) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "12px system-ui, sans-serif";
+          ctx.fillText(String(i), cx + 3, toCanvasY(0) + 14);
+          ctx.fillText(String(i), toCanvasX(0) + 6, cy - 4);
+        }
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.fillText("x", W - 16, toCanvasY(0) - 8);
+      ctx.fillText("y", toCanvasX(0) + 10, 16);
+      ctx.fillText("0", toCanvasX(0) + 6, toCanvasY(0) + 15);
+
+      const step = 0.02;
+
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      let startedLeft = false;
+      for (let mx = -RANGE; mx <= -0.05; mx += step) {
+        const my = k / mx;
+        if (Math.abs(my) <= RANGE * 1.5) {
+          const px = toCanvasX(mx);
+          const py = toCanvasY(my);
+          if (!startedLeft) { ctx.moveTo(px, py); startedLeft = true; }
+          else { ctx.lineTo(px, py); }
+        }
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = "#0d9488";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      let startedRight = false;
+      for (let mx = 0.05; mx <= RANGE; mx += step) {
+        const my = k / mx;
+        if (Math.abs(my) <= RANGE * 1.5) {
+          const px = toCanvasX(mx);
+          const py = toCanvasY(my);
+          if (!startedRight) { ctx.moveTo(px, py); startedRight = true; }
+          else { ctx.lineTo(px, py); }
+        }
+      }
+      ctx.stroke();
+
+      if (Math.abs(y) <= RANGE) {
+        const px = toCanvasX(x);
+        const py = toCanvasY(y);
+        const axisX = toCanvasY(0);
+        const axisY = toCanvasX(0);
+
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px, axisX);
+        ctx.moveTo(px, py);
+        ctx.lineTo(axisY, py);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#991b1b";
+        ctx.font = "bold 13px system-ui, sans-serif";
+        ctx.fillText(`P(${formatNum(x)}; ${formatNum(y)})`, px + 9, py - 9);
+      }
+    }
+
+    function spinHomework() {
+      const pool = liteMode ? liteKPool : normalKPool;
+      const k = pool[Math.floor(Math.random() * pool.length)];
+      const taskFn = tasks[Math.floor(Math.random() * tasks.length)];
+      const twist = twists[Math.floor(Math.random() * twists.length)];
+
+      currentHwK = k;
+      const item = taskFn(k, liteMode, luckMode);
+      hwText.textContent = item.main;
+      hwDetail.textContent = item.detail;
+      hwTwist.textContent = twist;
+    }
+
+    liteModeBtn.addEventListener("click", () => {
+      liteMode = !liteMode;
+      liteModeBtn.classList.toggle("active-mode", liteMode);
+      liteModeBtn.setAttribute("aria-pressed", String(liteMode));
+    });
+
+    luckModeBtn.addEventListener("click", () => {
+      luckMode = !luckMode;
+      luckModeBtn.classList.toggle("active-mode", luckMode);
+      luckModeBtn.setAttribute("aria-pressed", String(luckMode));
+    });
+
+    kSlider.addEventListener("input", draw);
+    xSlider.addEventListener("input", draw);
+
+    document.querySelectorAll("button[data-k]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        kSlider.value = btn.dataset.k;
+        draw();
+      });
+    });
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const clickedMathX = toMathX((e.clientX - rect.left) * scaleX);
+      const snapped = Math.round(clickedMathX * 2) / 2;
+      if (Math.abs(snapped) >= 0.5 && Math.abs(snapped) <= RANGE) {
+        xSlider.value = String(snapped);
+        draw();
+      }
+    });
+
+    spinBtn.addEventListener("click", spinHomework);
+    applyKBtn.addEventListener("click", () => {
+      kSlider.value = String(Math.max(-RANGE, Math.min(RANGE, currentHwK)));
+      draw();
+    });
+
+    draw();
+  </script>
+</body>
+</html>
